@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Create Patient — Mock EMR</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+  /* ========= Base ========= */
+  :root{
+    --maroon: #883134; 
+    --panel-bg: rgba(255,255,255,0.92);
+    --muted: #777;
+    --accent-dark: #5f2326;
+    --form-radius: 6px;
+    --max-width: 1180px;
+    --gap: 14px;
+    --border-1: 1px solid rgba(0,0,0,0.12);
+  }
+  *{box-sizing:border-box;font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif}
+  body{
+    margin:0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0.02) 50%), #f3efef;
+    min-height:100vh;
+    color:#222;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ========== Layout ========== */
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ---- Sidebar ---- */
+  .sidebar{
+    width:260px;
+    background: var(--maroon);
+    color: #fff;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    padding:20px 14px;
+    gap:12px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-bottom:6px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .avatar{
+    width:56px;height:56px;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.06));
+    border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700;
+  }
+  .brand .name{font-size:14px; font-weight:700; letter-spacing:0.6px}
+  nav{margin-top:8px; flex:1}
+  .menu-item{
+    display:flex; align-items:center; gap:12px; padding:10px 10px;
+    border-radius:8px; cursor:pointer; transition: background .18s;
+  }
+  .menu-item:hover{background: rgba(255,255,255,0.05)}
+  .menu-item .icon{width:28px; text-align:center; opacity:0.95}
+  .menu-item .label{font-size:13px; font-weight:600}
+  .menu-divider{height:10px}
+
+  .menu-sub{
+    background: rgba(0,0,0,0.06); margin:6px 0 0 8px; border-radius:6px; padding:8px;
+  }
+  .menu-sub .sub-item{font-size:13px; color:#fff; padding:8px; border-radius:6px; display:block}
+  .menu-sub .sub-item:hover{background: rgba(255,255,255,0.04)}
+
+  .sidebar-footer{font-size:12px; color:rgba(255,255,255,0.8); padding-top:12px; border-top:1px solid rgba(255,255,255,0.04)}
+
+  /* ---- Main content ---- */
+  .main{
+    flex:1;
+    padding:20px;
+    display:flex;
+    justify-content:center;
+  }
+  .content{
+    width:100%;
+    max-width: var(--max-width);
+  }
+
+  /* ---- Header card (with pattern) ---- */
+  .header-card{
+    background:
+      linear-gradient(135deg, rgba(0,0,0,0.03) 0%, rgba(255,255,255,0.02) 100%),
+      repeating-linear-gradient(45deg, rgba(0,0,0,0.02) 0 20px, rgba(255,255,255,0.01) 20px 40px);
+    padding:18px 22px;
+    border-radius:8px;
+    border: 1px solid rgba(0,0,0,0.06);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+  }
+  .header-left{display:flex; align-items:center; gap:18px}
+  .logo-box{width:56px; height:56px; border-radius:8px; border:2px solid rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center; font-weight:800}
+  .header-title{font-size:26px; font-weight:800; letter-spacing:1px}
+  .header-right{display:flex; align-items:center; gap:12px}
+  .date-box{background:var(--panel-bg); padding:8px 10px; border-radius:6px; border:var(--border-1); font-size:13px}
+
+  /* ===== Form Card ===== */
+  .form-card{
+    margin-top:14px;
+    background: var(--panel-bg);
+    border-radius:10px;
+    padding:18px;
+    border: var(--border-1);
+  }
+
+  .section-title{font-weight:700; font-size:14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center}
+  form .row{display:flex; gap:var(--gap); margin-bottom:10px}
+  .col{flex:1}
+  .col-2{flex:0 0 180px}
+  .col-3{flex:0 0 120px}
+
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+  input[type="text"], input[type="number"], select, textarea, input[type="date"]{
+    width:100%;
+    padding:8px 10px;
+    border-radius:6px;
+    border:1px solid rgba(0,0,0,0.14);
+    background: #fff;
+    font-size:13px;
+  }
+  textarea{min-height:46px; resize:vertical}
+
+  /* Small compact inputs inline */
+  .inline{
+    display:flex; gap:8px; align-items:center;
+  }
+
+  /* Tables (review system & physical exam) */
+  .mini-table{
+    width:100%;
+    border-collapse:collapse;
+    margin:1px 0 6px 0;
+  }
+  .mini-table td, .mini-table th{
+    border:1px solid rgba(0,0,0,0.08);
+    padding:6x 8px;
+    font-size:13px;
+  }
+  .mini-table th{background:rgba(0,0,0,0.03); font-weight:700; text-align:left}
+  .actions{display:flex; gap:12px; justify-content:flex-end; margin-top:8px}
+  .btn{
+    padding:10px 14px; border-radius:8px; border:none; cursor:pointer; font-weight:700;
+  }
+  .btn-primary{background:var(--maroon); color:#fff}
+  .btn-ghost{background:transparent; border:1px solid rgba(0,0,0,0.08)}
+
+  /* ===== Responsive / Mobile behavior ===== */
+  .topbar-mobile{
+    display:none;
+    position:fixed; left:12px; top:12px; z-index:40;
+  }
+  .hamburger{
+    background:var(--maroon); color:#fff; width:46px; height:46px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; border:none;
+  }
+
+  @media (max-width:900px){
+    .sidebar{position:fixed; left:0; top:0; bottom:0; z-index:50; transform:translateX(-110%); transition: transform .25s ease; width:240px}
+    .sidebar.open{transform:translateX(0)}
+    .main{padding:18px 12px}
+    .topbar-mobile{display:block}
+    .content{max-width:900px}
+  }
+
+  @media (max-width:560px){
+    .header-card{flex-direction:column; align-items:flex-start}
+    .row{flex-direction:column}
+    .col-2, .col-3{flex:1}
+    .header-title{font-size:20px}
+  }
+
+  /* small helper styles */
+  .muted{color:var(--muted); font-size:13px}
+  .small{font-size:12px}
+  .form-grid{display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px}
+</style>
+</head>
+<body>
+<div class="topbar-mobile">
+  <button id="mobileToggle" class="hamburger" aria-label="Toggle menu">☰</button>
+</div>
+
+<div class="app">
+<!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <h2 class="logo">Clinic</h2>
+    <nav>
+      <a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a href="create-patient.html"><i class="fa-solid fa-user-plus"></i> Create Patient</a>
+      <a class="active" href="patientlist.html"><i class="fa-solid fa-list"></i> Patient List</a>
+    </nav>
+  </aside>
+
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <div class="content">
+      <!-- header -->
+      <div class="header-card">
+        <div class="header-left">
+          <div class="logo-box">LOGO</div>
+          <div>
+            <div class="header-title">CREATE PATIENT</div>
+            <div class="muted small">Patient Information Form</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="muted small">DATE:</div>
+          <div class="date-box" id="today">--</div>
+        </div>
+      </div>
+
+<div class="form-card" role="region" aria-label="Create patient form">
+  <div class="section-title">PATIENT INFORMATION <span class="muted small">Fill all applicable fields</span></div>
+
+  <form id="patientForm">
+    <!-- row: Name / Year / ID -->
+    <div class="row">
+      <div class="col">
+        <label>NAME</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="surname" placeholder="Surname" />
+          <input type="text" id="firstname" placeholder="First name" />
+          <input type="text" id="middlename" placeholder="M.I." style="max-width:76px" />
+        </div>
+      </div>
+
+      <div class="col-2">
+        <label>Year/Section</label>
+        <input type="text" id="yearsection" placeholder="e.g. 2nd Year, BSIT-202" />
+      </div>
+
+      <div class="col-3">
+        <label>ID No.</label>
+        <input type="text" id="idno" placeholder="ID No." />
+      </div>
+    </div>
+
+    <!-- row: gender age civil dob -->
+    <div class="row">
+      <div class="col" style="max-width:260px">
+        <label>Gender</label>
+        <select id="gender">
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="col-3">
+        <label>Age</label>
+        <input type="number" id="age" min="0" />
+      </div>
+
+      <div class="col" style="max-width:200px">
+        <label>Civil Status</label>
+        <select id="civil">
+          <option>Single</option>
+          <option>Married</option>
+          <option>Widowed</option>
+        </select>
+      </div>
+
+      <div class="col" style="max-width:180px">
+        <label>Date of Birth</label>
+        <input type="date" id="dob" />
+      </div>
+    </div>
+
+    <!-- row: Address -->
+    <div class="row">
+      <div class="col">
+        <label>Address</label>
+        <input type="text" id="address" placeholder="Street, barangay, city" />
+      </div>
+
+      <div class="col" style="max-width:240px">
+        <label>(Parent/Guardian) Full Name</label>
+        <input type="text" id="guardian" placeholder="Parent or guardian" />
+      </div>
+    </div>
+
+    <!-- Medical history -->
+    <div class="row">
+      <div class="col">
+        <label>Past Medical History</label>
+        <textarea id="pastHistory" placeholder="Past medical issues..."></textarea>
+      </div>
+      <div class="col">
+        <label>Present Illness</label>
+        <textarea id="presentIllness" placeholder="Current complaints..."></textarea>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Family History</label>
+        <textarea id="familyHistory"></textarea>
+      </div>
+    </div>
+
+    <!-- Review System table -->
+    <div style="margin-top:6px;">
+      <div class="small muted" style="margin-bottom:6px">Review </div>
+      <table class="mini-table" aria-label="review system">
+        <tr>
+          <th>System</th><th>+</th><th>-</th>
+          <th>System</th><th>+</th><th>-</th>
+        </tr>
+        <!-- row 1 -->
+        <tr>
+          <td>General</td>
+          <td class="checkbox-cell"><input type="checkbox" type="ch" name="general_rev" value="plus"></td>
+          <td class="checkbox-cellminus"><input type="checkbox" name="general_rev" value="minus"></td>
+          <td>Genitourinary</td>
+          <td class="checkbox-cell"><input type="checkbox" name="genito_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="genito_rev" value="minus"></td>
+        </tr>
+        <!-- row 2 -->
+        <tr>
+          <td>Eyes</td>
+          <td class="checkbox-cell"><input type="checkbox" name="eyes_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="eyes_rev" value="minus"></td>
+          <td>Musculoskeletal</td>
+          <td class="checkbox-cell"><input type="checkbox" name="msk_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="msk_rev" value="minus"></td>
+        </tr>
+        <!-- row 3 -->
+        <tr>
+          <td>Ears</td>
+          <td class="checkbox-cell"><input type="checkbox" name="ears_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="ears_rev" value="minus"></td>
+          <td>Integumentary</td>
+          <td class="checkbox-cell"><input type="checkbox" name="integ_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="integ_rev" value="minus"></td>
+        </tr>
+        <!-- row 4 -->
+        <tr>
+          <td>Nose</td>
+          <td class="checkbox-cell"><input type="checkbox" name="nose_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="nose_rev" value="minus"></td>
+          <td>Endocrine</td>
+          <td class="checkbox-cell"><input type="checkbox" name="end_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="end_rev" value="minus"></td>
+        </tr>
+        <!-- row 5 -->
+        <tr>
+          <td>Cardiovascular</td>
+          <td class="checkbox-cell"><input type="checkbox" name="cardio_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="cardio_rev" value="minus"></td>
+          <td>Nervous</td>
+          <td class="checkbox-cell"><input type="checkbox" name="neuro_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="neuro_rev" value="minus"></td>
+        </tr>
+        <!-- row 6 -->
+        <tr>
+          <td>Respiratory</td>
+          <td class="checkbox-cell"><input type="checkbox" name="resp_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="resp_rev" value="minus"></td>
+          <td>Hematologic</td>
+          <td class="checkbox-cell"><input type="checkbox" name="hema_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="hema_rev" value="minus"></td>
+        </tr>
+        <!-- row 7 -->
+        <tr>
+          <td>Gastrointestinal</td>
+          <td class="checkbox-cell"><input type="checkbox" name="gastro_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="gastro_rev" value="minus"></td>
+          <td>Lymphatic</td>
+          <td class="checkbox-cell"><input type="checkbox" name="lymph_rev" value="plus"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="lymph_rev" value="minus"></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Physical Examination (compact) -->
+    <div style="margin-top:8px">
+      <div class="small muted" style="margin-bottom:6px">Physical Examination</div>
+      <div class="row">
+        <div class="col" style="max-width:160px">
+          <label>Height (cm)</label>
+          <input type="number" id="height" />
+        </div>
+        <div class="col" style="max-width:160px">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight" />
+        </div>
+        <div class="col" style="max-width:200px">
+          <label>Blood Pressure</label>
+          <input type="text" id="bp" placeholder="120/80 mmHg" />
+        </div>
+        <div class="col" style="max-width:120px">
+          <label>Pulse</label>
+          <input type="number" id="pulse" />
+        </div>
+        <div class="col" style="max-width:120px">
+          <label>RR</label>
+          <input type="number" id="rr" />
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:8px">
+            <div class="col">
+              <label>Recommendation</label>
+              <textarea id="recommendation"></textarea>
+            </div>
+            <div class="col" style="max-width:260px">
+              <label>Assessment</label>
+              <textarea id="assessment"></textarea>
+            </div>
+
+
+    <div class="row" style="margin-top:8px">
+      <div class="col" style="max-width:240px; display:flex; flex-direction:column; justify-content:flex-end;">
+        <div class="actions">
+          <button type="button" id="resetBtn" class="btn btn-ghost">Reset</button>
+          <button type="submit" class="btn btn-primary">Save Patient</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- simple success message -->
+  <div id="msg" style="display:none; margin-top:10px; padding:10px; border-radius:8px; background:rgba(0,128,0,0.06); color: #084; border:1px solid rgba(0,128,0,0.12)">
+    Patient saved (demo). Data printed to console.
+  </div>
+</div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ===== Sidebar toggle for mobile =====
+const sidebar = document.getElementById('sidebar');
+const mobileToggle = document.getElementById('mobileToggle');
+mobileToggle.addEventListener('click', ()=> {
+  sidebar.classList.toggle('open');
+});
+// close sidebar when clicking outside on small screens
+document.addEventListener('click', (e)=>{
+  if(window.innerWidth <= 900){
+    if(!sidebar.contains(e.target) && !mobileToggle.contains(e.target)){
+      sidebar.classList.remove('open');
+    }
+  }
+});
+
+// ===== Today date display =====
+const todayBox = document.getElementById('today');
+const d = new Date();
+const pad = (n)=> String(n).padStart(2,'0');
+todayBox.textContent = `${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`;
+
+// ===== Form handling =====
+const patientForm = document.getElementById('patientForm');
+const msg = document.getElementById('msg');
+
+patientForm.addEventListener('submit', (ev)=>{
+  ev.preventDefault();
+  // collect data
+  const formData = new FormData(patientForm);
+  // Because many fields are not inside FormData with names, collect manually:
+  const data = {
+    surname: document.getElementById('surname').value,
+    firstname: document.getElementById('firstname').value,
+    middlename: document.getElementById('middlename').value,
+    yearsection: document.getElementById('yearsection').value,
+    idno: document.getElementById('idno').value,
+    gender: document.getElementById('gender').value,
+    age: document.getElementById('age').value,
+    civil: document.getElementById('civil').value,
+    dob: document.getElementById('dob').value,
+    address: document.getElementById('address').value,
+    guardian: document.getElementById('guardian').value,
+    pastHistory: document.getElementById('pastHistory').value,
+    presentIllness: document.getElementById('presentIllness').value,
+    familyHistory: document.getElementById('familyHistory').value,
+    assessment: document.getElementById('assessment').value,
+    height: document.getElementById('height').value,
+    weight: document.getElementById('weight').value,
+    bp: document.getElementById('bp').value,
+    pulse: document.getElementById('pulse').value,
+    rr: document.getElementById('rr').value,
+    recommendation: document.getElementById('recommendation').value
+    
+  };
+
+  // Collect review system radios (just read checked values)
+  const systems = ['general','eyes','ears','nose','cardio','resp','gastro','genito','msk','integ','end','neuro','hema','lymph'];
+  data.review = {};
+  systems.forEach(s=>{
+    const plus = document.querySelector(`input[name="${s}_rev"][value="plus"]`);
+    const minus = document.querySelector(`input[name="${s}_rev"][value="minus"]`);
+    let val = null;
+    if(plus && plus.checked) val = '+';
+    if(minus && minus.checked) val = '-';
+    data.review[s] = val;
+  });
+
+  //save local storage
+let patients = JSON.parse(localStorage.getItem("patients")) || [];
+  patients.push(data);
+  localStorage.setItem("patients", JSON.stringify(patients));
+  
+  // Demo: print to console and show message
+  console.log("Patient form data (demo):", data);
+  msg.style.display = 'block';
+  setTimeout(()=> msg.style.display = 'none', 3200);
+});
+
+
+// Reset button
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Reset the form?')){
+    patientForm.reset();
+  }
+});
+
+// Accessibility: close sidebar with Escape
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') sidebar.classList.remove('open');
+});
+
+// Make sidebar visible on larger screens by default (in case user resized)
+function handleResize(){
+  if(window.innerWidth>900){
+    sidebar.classList.remove('open');
+  }
+}
+window.addEventListener('resize', handleResize);
+handleResize();
+
+// ===== FIX: only one + or - per review system =====
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('.mini-table input[type="checkbox"]').forEach(checkbox => {
+    checkbox.addEventListener('change', () => {
+      const name = checkbox.name;
+      const group = document.querySelectorAll(`input[name="${name}"]`);
+
+      if (checkbox.checked) {
+        group.forEach(cb => {
+          if (cb !== checkbox) cb.checked = false;
+        });
+      }
+    });
+  });
+});
+
+</script>
+</body>
+</html>
